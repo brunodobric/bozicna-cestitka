@@ -99,7 +99,7 @@ export function sadrzajMaila(p: Podaci, origin: string, sRacunom = false) {
 <body style="margin:0;padding:0;background:${BOJA.noc}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${BOJA.noc}"><tr><td align="center" style="padding:24px 12px 32px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">
-<tr><td align="center" style="padding:0 0 4px"><img src="${origin}/mail/logo.jpg" width="340" height="245" alt="Božićna čestitka" style="display:block;width:340px;max-width:90%;height:auto;border:0"></td></tr>
+<tr><td align="center" style="padding:0 0 4px"><img src="${origin}/mail/logo.jpg" width="300" height="254" alt="Božićna čestitka" style="display:block;width:300px;max-width:80%;height:auto;border:0"></td></tr>
 <tr><td style="background:${BOJA.papir};border:1px solid ${BOJA.zlato};border-radius:14px;padding:30px 26px 24px;font-family:Arial,Helvetica,sans-serif">
 <h1 style="margin:0 0 6px;text-align:center;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:normal;font-size:28px;line-height:1.25;color:${BOJA.crvena}">${esc(naslov)}</h1>
 <p style="margin:0 0 22px;text-align:center;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:${BOJA.zlato}">&#10022; Hvala na kupnji &#10022;</p>

@@ -127,18 +127,13 @@ body.pocetna .snijeg i {
   color: var(--p-bg);
   line-height: 1;
 }
-/* Logo s natpisom; rubovi se stapaju s noćnim nebom. */
+/* Logo s natpisom, prozirna pozadina. */
 .n-hero__logo {
   display: block;
-  width: min(100%, 34rem);
+  width: min(100%, 30rem);
   height: auto;
-  margin: -0.5rem auto -0.5rem;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
-    linear-gradient(transparent, #000 14%, #000 86%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
-    linear-gradient(transparent, #000 14%, #000 86%, transparent);
-  mask-composite: intersect;
+  margin: -0.5rem auto 0;
+  filter: drop-shadow(0 6px 22px rgba(0, 0, 0, 0.35));
 }
 .n-hero__red {
   display: block;
