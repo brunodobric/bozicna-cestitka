@@ -49,7 +49,10 @@ const izvor = Astro.locals.izvor ? izvorUOznaku(Astro.locals.izvor) : '';
     <meta property="og:title" content={title} />
     {description && <meta property="og:description" content={description} />}
     {!noindex && <meta property="og:url" content={canonical} />}
-    <meta property="og:image" content={`${origin}/og-cestitka.png`} />
+    <meta property="og:image" content={`${origin}/og-logo.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Božićna čestitka: kuverta s voštanim pečatom" />
     <meta name="twitter:card" content="summary_large_image" />
     {izvor && <meta name="izvor" content={izvor} />}
     <ThemeFonts families={['garamond', 'garamond-italic', 'jakarta']} preload="garamond" />
@@ -57,7 +60,7 @@ const izvor = Astro.locals.izvor ? izvorUOznaku(Astro.locals.izvor) : '';
   <body class:list={['platform', klasa]}>
     <Rubovi boja={pozadina} />
     <header class="p-header">
-      <a class="p-logo" href="/">{SITE_NAME}</a>
+      <a class="p-logo" href="/"><img src="/logo-ikona.png" width="36" height="36" alt="" />{SITE_NAME}</a>
     </header>
     <main class="p-main">
       <slot />

@@ -46,9 +46,17 @@ body.platform {
   margin: 0 auto;
 }
 .p-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
   font: italic 500 1.375rem/1 var(--p-font-head);
   color: var(--p-primary);
   text-decoration: none;
+}
+.p-logo img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
 }
 .p-main {
   flex: 1;
