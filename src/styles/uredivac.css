@@ -315,6 +315,63 @@
   margin: 0;
   text-align: center;
 }
+/* Odabir ponude iznad gumba za plaćanje (Bruno, 9. 12. 2026.: plaćanje odmah iz uređivača). */
+.u-ponude {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0 0 0.25rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.u-skriveno {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.u-ponuda {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--p-border);
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+.u-ponuda:has(input:checked) {
+  border-color: var(--p-primary);
+  box-shadow: 0 0 0 1px var(--p-primary);
+}
+.u-ponuda input {
+  margin: 0;
+  accent-color: var(--p-primary);
+}
+.u-ponuda__naziv {
+  flex: 1;
+  font-weight: 600;
+}
+.u-ponuda__cijena {
+  font-variant-numeric: tabular-nums;
+}
+.u-sporedni {
+  justify-self: center;
+  padding: 0.4rem 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--p-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.u-sporedni:disabled {
+  opacity: 0.5;
+}
 .u-pregled__karte img[hidden],
 .u-foto img[hidden] {
   display: none;

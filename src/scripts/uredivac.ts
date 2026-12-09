@@ -16,6 +16,7 @@ const brojac = document.getElementById('brojac')!;
 const greska = document.getElementById('greska')!;
 const stanje = document.getElementById('stanje')!;
 const gumb = document.getElementById('spremi') as HTMLButtonElement;
+const sporedni = document.querySelector<HTMLButtonElement>('.u-sporedni');
 const pregledCestitka = document.getElementById('pregled-cestitka') as HTMLImageElement;
 const pregledFoto = document.getElementById('pregled-foto') as HTMLImageElement;
 
@@ -191,8 +192,17 @@ async function cekajTurnstile(): Promise<void> {
   stanje.textContent = novaFoto ? 'Spremam čestitku i fotografiju…' : 'Spremam…';
 }
 
+// Odabir ponude mijenja iznos na gumbu.
+document.querySelectorAll<HTMLInputElement>('input[name="ponuda"]').forEach((r) =>
+  r.addEventListener('change', () => {
+    if (r.checked) gumb.textContent = `Nastavi na plaćanje · ${r.dataset.cijena}`;
+  }),
+);
+
 forma.addEventListener('submit', async (e) => {
   e.preventDefault();
+  // Glavni gumb vodi na plaćanje, sporedni na pregled u kuverti.
+  const cilj = ((e as SubmitEvent).submitter as HTMLElement | null)?.dataset.cilj ?? gumb.dataset.cilj ?? 'pregled';
   pokaziGresku(null);
   if (!porukaPolje.value.trim()) {
     pokaziGresku('Napišite poruku.');
@@ -206,6 +216,7 @@ forma.addEventListener('submit', async (e) => {
   }
   zaustavi();
   gumb.disabled = true;
+  sporedni?.toggleAttribute('disabled', true);
   stanje.textContent = novaFoto ? 'Spremam čestitku i fotografiju…' : 'Spremam…';
   try {
     await cekajTurnstile();
@@ -229,13 +240,17 @@ forma.addEventListener('submit', async (e) => {
       pokaziGresku(o.upozorenje);
       stanje.textContent = 'Tekst je spremljen.';
       gumb.disabled = false;
+      sporedni?.toggleAttribute('disabled', false);
       return;
     }
-    location.href = `/napravi/pregled/${o.id}`;
+    const ponuda = document.querySelector<HTMLInputElement>('input[name="ponuda"]:checked')?.value;
+    location.href =
+      cilj === 'placanje' ? `/napravi/placanje/${o.id}${ponuda ? `?ponuda=${encodeURIComponent(ponuda)}` : ''}` : `/napravi/pregled/${o.id}`;
   } catch (err) {
     pokaziGresku(err instanceof Error ? err.message : 'Čestitka se nije spremila.');
     stanje.textContent = '';
     gumb.disabled = false;
+    sporedni?.toggleAttribute('disabled', false);
   }
 });
 

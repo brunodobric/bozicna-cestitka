@@ -9,7 +9,7 @@ import { NAJVISE, type Unos } from '../lib/uredivac';
 import { izvorUOznaku, type Izvor } from '../lib/izvor';
 import { PRIGODE, type Prigoda } from '../lib/prigode';
 import type { FontFamily } from '../lib/fontovi';
-import { CIJENA_JEDNE, CIJENA_KRATKO } from '../lib/cijena';
+import { CIJENA_KRATKO, PONUDE, iznos, nazivPonude } from '../lib/cijena';
 import '../styles/uredivac.css';
 
 interface Props {
@@ -41,7 +41,9 @@ const {
 const tekstCijene =
   izPaketa > 0
     ? `Iz paketa vam je ostalo još ${izPaketa}, pa ova čestitka ne košta ništa dodatno.`
-    : `${CIJENA_KRATKO} Plaćate tek kad čestitku pogledate u kuverti.`;
+    : `${CIJENA_KRATKO} Ista cijena s fotografijom i bez nje.`;
+// Bruno, 9. 12. 2026.: s uređivača se ide ravno na plaćanje (ponuda se bira ovdje), pregled u kuverti je sporedni gumb.
+const odmahPlacanje = !placeno && izPaketa === 0;
 const info = temaInfo(unos.tema);
 // Dizajni i melodije odabrane prigode; melodija spremljene čestitke ostaje na popisu i kad nije s popisa prigode.
 const temePrigode = TEME.filter((t) => (prigoda.teme as string[]).includes(t.key));
@@ -191,11 +193,28 @@ const pocetak = { id, unos, slikaUrl };
             </>
           ) : (
             <>
-              <button type="submit" form="obrazac" class="p-btn" id="spremi">
-                Spremi i pogledaj u kuverti
+              {odmahPlacanje && (
+                <fieldset class="u-ponude">
+                  <legend class="u-skriveno">Koliko čestitki</legend>
+                  {PONUDE.map((p, i) => (
+                    <label class="u-ponuda">
+                      <input type="radio" name="ponuda" value={p.key} form="obrazac" checked={i === 0} data-cijena={iznos(p.centi)} />
+                      <span class="u-ponuda__naziv">{nazivPonude(p.komada)}</span>
+                      <span class="u-ponuda__cijena">{iznos(p.centi)}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              <button type="submit" form="obrazac" class="p-btn" id="spremi" data-cilj={placeno ? 'pregled' : 'placanje'}>
+                {placeno ? 'Spremi i pogledaj u kuverti' : odmahPlacanje ? `Nastavi na plaćanje · ${iznos(PONUDE[0].centi)}` : 'Spremi i nastavi'}
               </button>
+              {!placeno && (
+                <button type="submit" form="obrazac" class="u-sporedni" data-cilj="pregled">
+                  Prvo pogledaj u kuverti
+                </button>
+              )}
               <p class="p-small p-muted" id="stanje" aria-live="polite">
-                {placeno ? 'Promjene vidi primatelj čim spremite.' : izPaketa > 0 ? 'Slanje linka dolazi nakon spremanja.' : `Plaćanje (${CIJENA_JEDNE}) i slanje linka dolaze nakon spremanja.`}
+                {placeno ? 'Promjene vidi primatelj čim spremite.' : odmahPlacanje ? 'Paket vrijedi za sve vrste čestitki. Preostale koristite kasnije na ovom uređaju.' : `Iz paketa vam je ostalo još ${izPaketa}.`}
               </p>
             </>
           )
