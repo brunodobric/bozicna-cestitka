@@ -496,6 +496,171 @@ function snjegovic() {
   return `<ellipse cx="10" cy="0" rx="70" ry="10" fill="#7f97b8" opacity=".5"/><path d="M-30 -116 L-80 -152 M-66 -142 L-78 -130 M-64 -141 L-70 -158 M30 -116 L80 -148 M66 -139 L80 -130 M64 -138 L66 -156" stroke="#3a2718" stroke-width="5" stroke-linecap="round" fill="none"/><circle cy="-50" r="52" fill="#fff"/><circle cy="-50" r="52" fill="url(#sfera)" opacity=".4"/><circle cy="-122" r="37" fill="#fff"/><circle cy="-122" r="37" fill="url(#sfera)" opacity=".4"/><circle cy="-176" r="26" fill="#fff"/><circle cy="-176" r="26" fill="url(#sfera)" opacity=".35"/><g fill="#1a1a1a"><circle cy="-132" r="3.6"/><circle cy="-112" r="3.6"/><circle cy="-68" r="3.8"/><circle cx="-9" cy="-183" r="3"/><circle cx="9" cy="-183" r="3"/></g><path d="M-10 -166 q10 8 20 0" stroke="#1a1a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M0 -178 L28 -172 L0 -169 Z" fill="#e0782b"/><path d="M-26 -160 Q0 -144 26 -160 L25 -148 Q0 -132 -25 -148 Z" fill="url(#crv)"/><path d="M10 -146 L28 -150 L34 -106 L26 -110 L21 -104 L15 -110 Z" fill="#8b0000"/><rect x="-30" y="-202" width="60" height="7" rx="3" fill="#0f2a1f"/><rect x="-19" y="-238" width="38" height="38" rx="3" fill="#143627"/><rect x="-19" y="-212" width="38" height="9" fill="#a61c1c"/>`;
 }
 
+// ================= Nova godina =================
+const NEBO_NG = `<linearGradient id="neboNG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070f26"/><stop offset=".6" stop-color="#13224a"/><stop offset="1" stop-color="#2a3b6e"/></linearGradient>`;
+
+// prasak vatrometa: krakovi od sredine, blago povijeni prema dolje, s iskrom na kraju
+function prasak(r: number, sjeme: number, boja: string, krakova = 30) {
+  const rnd = slucaj(sjeme);
+  let s = `<circle r="${n(r * 0.8)}" fill="url(#sjaj)" opacity=".22"/>`;
+  for (let i = 0; i < krakova; i++) {
+    const a = (Math.PI * 2 * i) / krakova + rnd() * 0.1;
+    const d = r * (0.78 + rnd() * 0.24);
+    const x1 = Math.cos(a) * r * 0.16;
+    const y1 = Math.sin(a) * r * 0.16;
+    const x2 = Math.cos(a) * d;
+    const y2 = Math.sin(a) * d + d * 0.08;
+    s += `<path d="M${n(x1)} ${n(y1)} Q${n(Math.cos(a) * d * 0.62)} ${n(Math.sin(a) * d * 0.62)} ${n(x2)} ${n(y2)}" stroke="${boja}" stroke-width="${n(2 + rnd() * 1.8)}" stroke-linecap="round" fill="none" opacity="${n(0.5 + rnd() * 0.45)}"/>`;
+    s += `<circle cx="${n(x2)}" cy="${n(y2)}" r="${n(2.6 + rnd() * 3)}" fill="${boja}"/>`;
+    if (i % 2 === 0) s += `<circle cx="${n(x2 + Math.cos(a) * 16)}" cy="${n(y2 + Math.sin(a) * 16 + 12)}" r="2" fill="${boja}" opacity=".55"/>`;
+  }
+  return s + `<circle r="${n(Math.max(4, r * 0.05))}" fill="#fff"/>`;
+}
+// trag rakete koja se diže
+function trag(x: number, y0: number, y1: number, boja: string) {
+  let s = `<path d="M${x} ${y0} Q${x + 8} ${(y0 + y1) / 2} ${x} ${y1}" stroke="${boja}" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".55"/>`;
+  for (let i = 1; i < 6; i++) s += `<circle cx="${n(x + 4 * Math.sin(i))}" cy="${n(y0 + ((y1 - y0) * i) / 6)}" r="${n(1.5 + i * 0.3)}" fill="${boja}" opacity="${n(0.2 + i * 0.1)}"/>`;
+  return s;
+}
+// krovovi grada s osvijetljenim prozorima i tornjem crkve
+function grad(sjeme: number) {
+  const rnd = slucaj(sjeme);
+  let iza = '';
+  let ispred = '';
+  let x = -10;
+  while (x < 1090) {
+    const w = 60 + rnd() * 70;
+    const h = 110 + rnd() * 120;
+    const y = 1350 - h;
+    iza += `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="#0d1733"/>`;
+    for (let wy = y + 18; wy < 1330; wy += 28)
+      for (let wx = x + 12; wx < x + w - 16; wx += 22)
+        if (rnd() < 0.32) iza += `<rect x="${n(wx)}" y="${n(wy)}" width="9" height="13" fill="#f5cf58" opacity="${n(0.45 + rnd() * 0.5)}"/>`;
+    x += w + 2;
+  }
+  x = -20;
+  while (x < 1100) {
+    const w = 80 + rnd() * 90;
+    const h = 50 + rnd() * 70;
+    const y = 1350 - h;
+    const kos = rnd() < 0.6;
+    ispred += kos
+      ? `<path d="M${n(x)} 1350 V${n(y)} L${n(x + w / 2)} ${n(y - 34)} L${n(x + w)} ${n(y)} V1350 Z" fill="#070d20"/>`
+      : `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="#070d20"/>`;
+    if (rnd() < 0.7) ispred += `<rect x="${n(x + w / 2 - 6)}" y="${n(y + 16)}" width="12" height="16" fill="#f5cf58" opacity=".85"/>`;
+    x += w;
+  }
+  const toranj = `<path d="M858 1350 V1150 L878 1112 L898 1150 V1350 Z" fill="#0a1229"/><path d="M866 1112 L878 1040 L890 1112 Z" fill="#0a1229"/><circle cx="878" cy="1176" r="8" fill="#f5cf58" opacity=".85"/>`;
+  return iza + toranj + ispred;
+}
+
+// konfeti: trakice i kružići, ali ne u okviru za tekst
+function konfeti(sjeme: number, broj: number, boje: string[], izuzmi: { x: number; y: number; w: number; h: number }, y0 = 40, y1 = 1310) {
+  const rnd = slucaj(sjeme);
+  let s = '';
+  let k = 0;
+  while (k < broj) {
+    const x = 50 + rnd() * 980;
+    const y = y0 + rnd() * (y1 - y0);
+    if (x > izuzmi.x - 10 && x < izuzmi.x + izuzmi.w + 10 && y > izuzmi.y - 10 && y < izuzmi.y + izuzmi.h + 10) continue;
+    const boja = boje[Math.floor(rnd() * boje.length)];
+    const oblik = rnd();
+    const rot = Math.round(rnd() * 180);
+    s +=
+      oblik < 0.55
+        ? `<rect x="-9" y="-3.5" width="18" height="7" rx="1.5" fill="${boja}" transform="translate(${n(x)} ${n(y)}) rotate(${rot})"/>`
+        : oblik < 0.85
+          ? `<circle cx="${n(x)}" cy="${n(y)}" r="${n(3.5 + rnd() * 3)}" fill="${boja}"/>`
+          : g(x, y, iskra(7 + rnd() * 6, boja), { rot });
+    k++;
+  }
+  return s;
+}
+// serpentina: valovita traka
+function serpentina(d: string, boja: string, sirina = 7) {
+  return `<path d="${d}" stroke="${boja}" stroke-width="${sirina}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#fff" stroke-width="${sirina * 0.25}" fill="none" stroke-linecap="round" opacity=".35" transform="translate(-1 -2)"/>`;
+}
+// čaša za šampanjac: dno u (0, 0), rub na -430
+function casa() {
+  const kupa = 'M-50 -430 C-53 -320 -42 -250 0 -206 C42 -250 53 -320 50 -430 Z';
+  const pice = 'M-47 -392 C-49 -310 -39 -252 0 -212 C39 -252 49 -310 47 -392 Z';
+  let mjehurici = '';
+  [
+    [-12, -240, 3],
+    [8, -270, 2.5],
+    [-20, -300, 3.5],
+    [14, -320, 2.6],
+    [-4, -345, 3],
+    [22, -360, 2.2],
+    [-26, -370, 2.4],
+  ].forEach(([x, y, r]) => (mjehurici += `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".75"/>`));
+  return `<ellipse cx="0" cy="0" rx="72" ry="13" fill="#e9e1c9" stroke="#bfae80" stroke-width="2.5"/><rect x="-5" y="-208" width="10" height="206" fill="#efe7d0" stroke="#bfae80" stroke-width="2"/><path d="${pice}" fill="url(#zlatoV)" opacity=".9"/><ellipse cx="0" cy="-392" rx="47" ry="7" fill="#fbf1cf"/>${mjehurici}<path d="${kupa}" fill="#ffffff" fill-opacity=".22" stroke="#bfae80" stroke-width="3"/><path d="M-36 -420 C-38 -340 -32 -290 -14 -250" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>`;
+}
+// sat u ponoć: zlatni obruč, crtice za minute i sate, obje kazaljke na 12
+function sat(R: number) {
+  let crtice = '';
+  for (let i = 0; i < 60; i++) {
+    const a = (Math.PI * 2 * i) / 60;
+    const sat = i % 5 === 0;
+    const r1 = R - 26;
+    const r2 = R - (sat ? 60 : 38);
+    crtice += `<path d="M${n(Math.sin(a) * r1)} ${n(-Math.cos(a) * r1)} L${n(Math.sin(a) * r2)} ${n(-Math.cos(a) * r2)}" stroke="${sat ? 'url(#zlato)' : 'rgba(243,215,122,.55)'}" stroke-width="${sat ? 9 : 3}" stroke-linecap="round"/>`;
+  }
+  return `<circle r="${R + 90}" fill="url(#sjaj)" opacity=".5"/><circle r="${R}" fill="#241d36"/><circle r="${R}" fill="url(#sfera)" opacity=".25"/><circle r="${R}" fill="none" stroke="url(#zlato)" stroke-width="16"/><circle r="${R - 14}" fill="none" stroke="rgba(243,215,122,.5)" stroke-width="2"/>${crtice}<path d="M-9 20 L-6 ${-R * 0.5} L0 ${-R * 0.58} L6 ${-R * 0.5} L9 20 Z" fill="url(#zlato)"/><path d="M-5 26 L-3 ${-R * 0.76} L0 ${-R * 0.82} L3 ${-R * 0.76} L5 26 Z" fill="url(#zlato)"/><circle r="16" fill="url(#zlato)"/><circle r="6" fill="#241d36"/>`;
+}
+
+const NOVA_GODINA: Record<string, () => string> = {
+  // Vatromet: noćno nebo nad krovovima grada, poruka u sredini
+  vatromet: () => {
+    let s = `<defs>${NEBO_NG}</defs><rect width="1080" height="1350" fill="url(#neboNG)"/><rect width="1080" height="1350" filter="url(#zrno)"/>`;
+    s += snijegPada(41, 70, '#fff', 30, 1000).replace(/r="([\d.]+)"/g, (_, r) => `r="${n(Number(r) * 0.35)}"`);
+    s += g(300, 290, prasak(210, 1, '#f3d77a', 34));
+    s += g(790, 230, prasak(170, 2, '#e9eef8', 28));
+    s += g(570, 440, prasak(95, 3, '#e8a7c8', 22));
+    s += g(150, 520, prasak(60, 4, '#9fd3ff', 16)) + g(950, 480, prasak(70, 5, '#f3d77a', 18));
+    s += trag(80, 1150, 700, '#f3d77a') + trag(1000, 1140, 620, '#e9eef8');
+    s += grad(7);
+    s += okvir('url(#zlato)', 'rgba(212,175,55,.35)');
+    return s;
+  },
+
+  // Šampanjac: krem papir, dvije čaše koje se kucaju, zlatni konfeti i serpentine
+  sampanjac: () => {
+    let s = papir('#fbf6ea') + okvir();
+    const tekst = { x: 150, y: 170, w: 780, h: 640 };
+    s += serpentina('M70 60 C150 140 60 200 150 260 S110 380 70 420', 'url(#zlato)');
+    s += serpentina('M1010 60 C930 150 1020 210 930 280 S980 390 1010 440', '#b3262e');
+    s += konfeti(31, 70, ['url(#zlato)', '#d4af37', '#b3262e', '#1c2536', '#e7d9b0'], tekst);
+    s += `<g filter="url(#sj)">${g(445, 1300, casa(), { rot: 11 })}${g(635, 1300, casa(), { rot: -11 })}</g>`;
+    s += g(540, 880, `<circle r="70" fill="url(#sjaj)"/>`) + g(540, 868, iskra(34, 'url(#zlato)')) + iskre(32, [
+      [480, 840, 10],
+      [604, 832, 12],
+      [520, 800, 7],
+      [575, 790, 8],
+    ]);
+    return s;
+  },
+
+  // Ponoć: zlatni sat koji pokazuje ponoć, zvjezdice i serpentine
+  ponoc: () => {
+    let s = papir('#1b1628') + okvir('url(#zlato)', 'rgba(212,175,55,.4)');
+    const tekst = { x: 150, y: 620, w: 780, h: 600 };
+    s += snijegPada(51, 60, '#f3d77a', 60, 1290).replace(/r="([\d.]+)"/g, (_, r) => `r="${n(Number(r) * 0.4)}"`);
+    s += serpentina('M60 120 C160 90 200 200 300 170 S430 90 470 130', 'url(#zlato)', 6);
+    s += serpentina('M1020 120 C920 90 880 200 780 170 S650 90 610 130', '#c9434a', 6);
+    s += g(540, 350, sat(205), { sjena: true });
+    s += konfeti(52, 46, ['url(#zlato)', '#c9434a', '#cfd6de', '#f3d77a'], tekst, 1180, 1300) + konfeti(53, 30, ['url(#zlato)', '#c9434a', '#cfd6de'], { x: 140, y: 0, w: 800, h: 1350 }, 560, 1300);
+    s += iskre(54, [
+      [150, 300, 14],
+      [930, 310, 14],
+      [250, 520, 9],
+      [830, 520, 9],
+    ], '#f3d77a');
+    s += g(110, 1230, zvijezda(16), {}) + g(970, 1230, zvijezda(16), {});
+    return s;
+  },
+};
+
 // ================= devet čestitki =================
 const CESTITKE: Record<TemaKey, () => string> = {
   // 1. Klasična: krem papir, girlanda od bora s crvenom mašnom gore, božikovina u donjim kutovima
@@ -655,6 +820,7 @@ const CESTITKE: Record<TemaKey, () => string> = {
     ]);
     return s;
   },
+  ...NOVA_GODINA,
 } as Record<TemaKey, () => string>;
 
 export function ilustracija(key: TemaKey): string {

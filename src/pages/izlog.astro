@@ -1,0 +1,206 @@
+---
+// Početna platforme na cestitke.kuverta.hr (pages/index.astro je ovamo prepiše po adresi).
+// Izlog čestitki: sezonska prigoda naprijed (sada Nova godina), prave čestitke kao glavni prizor, a dodir na
+// čestitku ili "Napravi čestitku" otvara uređivač u prozoru preko stranice (Bruno, 9. 12. 2026.). Bez JS-a
+// poveznice vode na /napravi?tema=<dizajn>.
+import '@fontsource/great-vibes/latin-400.css';
+import '@fontsource/great-vibes/latin-ext-400.css';
+import '../styles/izlog.css';
+import Base from '../layouts/Base.astro';
+import Uredivac from '../components/Uredivac.astro';
+import { TEME } from '../lib/teme';
+import { BOZIC, PRIGODE } from '../lib/prigode';
+import { prazno } from '../lib/uredivac';
+import { PONUDE, iznos, CIJENA_KRATKO } from '../lib/cijena';
+import { PLATFORMA_DESCRIPTION, PLATFORMA_NAME } from '../lib/seo';
+
+const sezona = PRIGODE[0];
+const dizajni = (keys: readonly string[]) => keys.map((k) => TEME.find((t) => t.key === k)!).filter(Boolean);
+const sezonski = dizajni(sezona.teme);
+const bozicni = dizajni(['klasicna', 'zimska', 'drvce', 'vijenac']);
+// Lepeza u uvodu: srednja čestitka naprijed.
+const lepeza = [sezonski[1], sezonski[0], sezonski[2]].filter(Boolean);
+const USKORO = ['Valentinovo', 'Rođendan', 'Uskrs', 'Dan očeva', 'Majčin dan', 'Prva pričest', 'Krizma', 'Krštenje', 'Rođenje djeteta', 'Vjenčanje', 'Godišnjica braka', 'Matura i diploma'];
+const OPIS_PONUDE: Record<string, string> = {
+  jedna: 'Jedna čestitka s fotografijom i melodijom po izboru.',
+  paket5: 'Prvu otključate odmah, a ostale četiri kad vam zatrebaju, za bilo koju prigodu.',
+  paket10: 'Za cijelu obitelj ili tim. Prva se otključa odmah, ostalih devet čeka vas.',
+};
+const PITANJA = [
+  ['Treba li primatelju aplikacija?', 'Ne treba. Čestitka je link koji se otvori u pregledniku na mobitelu ili računalu.'],
+  ['Kako poslati čestitku?', 'Nakon plaćanja dobijete link i gumb za slanje. Link pošaljete na WhatsApp, Viber, SMS ili mailom.'],
+  ['Mogu li ispraviti poruku nakon plaćanja?', 'Možete, sve dok je primatelj ne otvori. Ime na kuverti ostaje isto.'],
+  ['Koliko dugo čestitka vrijedi?', 'Tri mjeseca od plaćanja. Primatelj je u tom vremenu može otvoriti i spremiti kao sliku.'],
+  ['Mogu li dodati svoju fotografiju?', 'Možete jednu. Dolazi na drugu karticu iza čestitke i primatelj je vidi dodirom.'],
+];
+---
+
+<Base title={`Digitalne čestitke u kuverti · ${PLATFORMA_NAME}`} description={PLATFORMA_DESCRIPTION} klasa="izlog" pozadina="#070d20" themeColor="#070d20" kanonska="/">
+  <section class="iz-uvod">
+    <div class="iz-nebo" aria-hidden="true">
+      <i class="iz-prasak iz-prasak--1"></i>
+      <i class="iz-prasak iz-prasak--2"></i>
+      <i class="iz-prasak iz-prasak--3"></i>
+      <i class="iz-prasak iz-prasak--4"></i>
+    </div>
+    <div class="iz-uvod__tekst">
+      <p class="iz-oznaka">{PLATFORMA_NAME}</p>
+      <h1>
+        <span class="iz-pismo">{sezona.key === 'nova-godina' ? 'Sretna nova godina' : sezona.naziv}</span>
+        <span class="iz-red">u kuverti s voštanim pečatom</span>
+      </h1>
+      <p class="iz-uvod__lead">
+        Odaberete čestitku, napišete poruku, dodate fotografiju i melodiju. Primatelj dobije link, dodirne pečat i kuverta se otvori.
+      </p>
+      <div class="iz-gumbi">
+        <a class="p-btn" href={`/napravi?prigoda=${sezona.key}`} data-izrada={sezonski[0]?.key}>Napravi čestitku</a>
+        <a class="p-btn p-btn--ghost" href={`/primjer/${sezonski[0]?.key}`}>Pogledaj kako se otvara</a>
+      </div>
+      <p class="iz-cijena">{CIJENA_KRATKO}</p>
+    </div>
+    <div class="iz-lepeza">
+      {
+        lepeza.map((t, i) => (
+          <a class={`iz-papir iz-lepeza__${i}`} href={`/napravi?tema=${t.key}`} data-izrada={t.key} aria-label={`Napravi čestitku: ${t.naziv}`}>
+            <img src={`/primjeri/${t.key}.jpg`} alt="" width="540" height="675" fetchpriority={i === 1 ? 'high' : 'auto'} />
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="iz-stol" id="cestitke">
+    <div class="iz-wrap">
+      <h2 class="iz-naslov">{sezona.ponuda}</h2>
+      <p class="iz-uvodni">Dodirnite čestitku i napišite svoju poruku. Pregled se mijenja dok pišete.</p>
+      <div class="iz-izlog">
+        {
+          sezonski.map((t) => (
+            <article class="iz-karta">
+              <a class="iz-papir" href={`/napravi?tema=${t.key}`} data-izrada={t.key} aria-label={`Napravi čestitku: ${t.naziv}`}>
+                <img src={`/primjeri/${t.key}.jpg`} alt={`Čestitka ${t.naziv}`} width="540" height="675" loading="lazy" decoding="async" />
+              </a>
+              <h3>{t.naziv}</h3>
+              <p>{t.opis}</p>
+              <div class="iz-karta__radnje">
+                <a class="iz-veza iz-veza--jaka" href={`/napravi?tema=${t.key}`} data-izrada={t.key}>Napravi s ovim dizajnom</a>
+                <a class="iz-veza" href={`/primjer/${t.key}`}>Otvori kuvertu</a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="iz-bozic">
+    <div class="iz-wrap">
+      <h2 class="iz-naslov iz-naslov--svijetli">Božić</h2>
+      <p class="iz-uvodni iz-uvodni--svijetli">Devet božićnih čestitki, od klasične crvene kuverte do Djeda Božićnjaka.</p>
+      <div class="iz-polica">
+        {
+          bozicni.map((t) => (
+            <a class="iz-papir iz-polica__karta" href={`/primjer/${t.key}`} aria-label={`Božićna čestitka: ${t.naziv}`}>
+              <img src={`/primjeri/${t.key}.jpg`} alt="" width="540" height="675" loading="lazy" decoding="async" />
+              <span>{t.naziv}</span>
+            </a>
+          ))
+        }
+      </div>
+      <p class="iz-sredina"><a class="p-btn p-btn--ghost" href={`/napravi?prigoda=${BOZIC.key}`}>Napravi božićnu čestitku</a></p>
+    </div>
+  </section>
+
+  <section class="iz-papirnica">
+    <div class="iz-wrap">
+      <h2 class="iz-naslov">Kako ide</h2>
+      <ol class="iz-koraci">
+        <li>
+          <span class="iz-koraci__broj">1</span>
+          <h3>Složite čestitku</h3>
+          <p>Bez registracije odaberete dizajn, napišete poruku i potpis, dodate fotografiju i melodiju.</p>
+        </li>
+        <li>
+          <span class="iz-koraci__broj">2</span>
+          <h3>Pošaljite link</h3>
+          <p>Čestitku prvo pogledate u kuverti. Nakon plaćanja dobijete link za WhatsApp, Viber, SMS ili mail.</p>
+        </li>
+        <li>
+          <span class="iz-koraci__broj">3</span>
+          <h3>Primatelj otvori kuvertu</h3>
+          <p>Dodirne pečat, kuverta se otvori uz glazbu, a čestitku može spremiti kao sliku na mobitel.</p>
+        </li>
+      </ol>
+
+      <h2 class="iz-naslov">Cijene</h2>
+      <p class="iz-uvodni">Ista cijena s fotografijom i bez nje. Plaćate tek kad čestitku vidite u kuverti.</p>
+      <div class="iz-cjenik">
+        {
+          PONUDE.map((p) => (
+            <div class:list={['iz-ponuda', { 'iz-ponuda--istaknuta': p.key === 'paket5' }]}>
+              <h3>{p.komada === 1 ? 'Jedna čestitka' : `Paket od ${p.komada}`}</h3>
+              <p class="iz-ponuda__cijena">{iznos(p.centi)}</p>
+              {p.komada > 1 && <p class="iz-ponuda__komad">{iznos(Math.round(p.centi / p.komada))} po čestitki</p>}
+              <p>{OPIS_PONUDE[p.key]}</p>
+            </div>
+          ))
+        }
+      </div>
+      <p class="iz-sredina">
+        <a class="p-btn" href={`/napravi?prigoda=${sezona.key}`} data-izrada={sezonski[0]?.key}>Napravi čestitku</a>
+      </p>
+
+      <h2 class="iz-naslov">Uskoro i za druge prigode</h2>
+      <p class="iz-uvodni">Za ove prigode čestitke još pripremamo.</p>
+      <ul class="iz-uskoro">
+        {USKORO.map((p) => <li>{p}</li>)}
+      </ul>
+
+      <h2 class="iz-naslov">Česta pitanja</h2>
+      <div class="iz-pitanja">
+        {
+          PITANJA.map(([q, a]) => (
+            <details>
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <dialog class="iz-prozor" id="izrada" aria-labelledby="uredivac-naslov">
+    <div class="iz-prozor__traka"><button type="button" class="iz-prozor__zatvori" id="izrada-zatvori" aria-label="Zatvori">✕</button></div>
+    <Uredivac prigoda={sezona} unos={prazno(sezona)} odIzvor={Astro.locals.izvor} prikaziPrigode naslov={`${sezona.cestitka}`} />
+  </dialog>
+</Base>
+
+<script>
+  // Prozor za izradu: dodir na čestitku odabere njezin dizajn i otvori uređivač preko stranice.
+  // Bez podrške za <dialog> poveznica vodi na /napravi kao i prije.
+  const prozor = document.getElementById('izrada') as HTMLDialogElement | null;
+  const forma = document.getElementById('obrazac') as HTMLFormElement | null;
+  if (prozor && forma && typeof prozor.showModal === 'function') {
+    document.querySelectorAll<HTMLAnchorElement>('[data-izrada]').forEach((a) =>
+      a.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        const radio = forma.querySelector<HTMLInputElement>(`input[name="tema"][value="${a.dataset.izrada}"]`);
+        if (radio && !radio.checked) {
+          radio.checked = true;
+          radio.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        prozor.showModal();
+        document.documentElement.classList.add('iz-zakljucano');
+      }),
+    );
+    const zatvori = () => prozor.close();
+    document.getElementById('izrada-zatvori')?.addEventListener('click', zatvori);
+    prozor.addEventListener('close', () => document.documentElement.classList.remove('iz-zakljucano'));
+    // klik na tamnu pozadinu oko prozora zatvara ga (samo na računalu, gdje se pozadina vidi)
+    prozor.addEventListener('click', (e) => {
+      if (e.target === prozor) zatvori();
+    });
+  }
+</script>

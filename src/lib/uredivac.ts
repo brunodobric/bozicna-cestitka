@@ -2,9 +2,9 @@
 // (check u migracijama 001 do 004), a ovdje su na jednom mjestu za obrazac i za server.
 import { TEME, tema as temaInfo, type TemaKey } from './teme';
 import { melodija as nadjiMelodiju, type MelodijaKey } from './melodije';
+import { prigodaTeme, type Prigoda } from './prigode';
 
 export const NAJVISE = { za: 60, od: 60, naslov: 60 } as const;
-export const NASLOVI = ['Sretan Božić', 'Čestit Božić', 'Sretni blagdani', 'Sretan Božić i nova godina'];
 
 export type Unos = {
   tema: TemaKey;
@@ -15,7 +15,8 @@ export type Unos = {
   melodija: MelodijaKey | null;
 };
 
-export const PRAZNO: Unos = { tema: 'klasicna', za: '', naslov: 'Sretan Božić', poruka: '', od: '', melodija: 'jingle-bells' };
+// Prazna čestitka za prigodu: prvi dizajn, prvi naslov i prva melodija s popisa prigode (lib/prigode.ts).
+export const prazno = (p: Prigoda): Unos => ({ tema: p.teme[0], za: '', naslov: p.naslovi[0], poruka: '', od: '', melodija: p.melodije[0] });
 
 // Jedan red bez suvišnih razmaka; poruka zadržava prelaske u novi red (najviše jedan prazan red zaredom).
 const red = (v: unknown) => String(v ?? '').replace(/\s+/g, ' ').trim();
@@ -40,7 +41,7 @@ export function provjeri(f: FormData): { unos: Unos } | { greska: string } {
   const unos: Unos = {
     tema: info.key,
     za: red(f.get('za')),
-    naslov: red(f.get('naslov')) || 'Sretan Božić',
+    naslov: red(f.get('naslov')) || prigodaTeme(info.key).naslovi[0],
     poruka: poruka(f.get('poruka')),
     od: red(f.get('od')),
     melodija: mel,

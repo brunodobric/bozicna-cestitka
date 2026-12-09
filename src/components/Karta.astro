@@ -90,7 +90,7 @@ const alt = [naslov, poruka, od].filter(Boolean).join('. ');
       blob = await uBlob(await nacrtaj(podaci));
       // Fotografija je na drugoj kartici. Ako se ne učita, ostaje samo čestitka.
       if (podaci.slika) {
-        const druga = await nacrtajFotografiju({ ...podaci, natpis: natpisFotografije() });
+        const druga = await nacrtajFotografiju({ ...podaci, natpis: natpisFotografije(podaci.tema) });
         fotoBlob = druga ? await uBlob(druga) : null;
         const img = document.getElementById('karta-fotografija') as HTMLImageElement | null;
         if (fotoBlob && img) img.src = URL.createObjectURL(fotoBlob);
@@ -144,7 +144,7 @@ const alt = [naslov, poruka, od].filter(Boolean).join('. ');
     if (!blob) return;
     gumb.disabled = true;
     try {
-      await spremi(blob, fotoBlob);
+      await spremi(blob, fotoBlob, podaci?.tema ?? '');
     } catch (e) {
       console.error('spremi', e);
       if (napomena) {

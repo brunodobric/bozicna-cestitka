@@ -1,6 +1,7 @@
 // Uređivač čestitke (/napravi): pregled uživo, brojač znakova prema dizajnu, poslušaj melodiju,
 // smanjivanje fotografije u pregledniku i spremanje (napravi/spremi.ts).
 import { nacrtaj, nacrtajFotografiju, natpisFotografije, type Podaci } from './cestitka';
+import { prigodaTeme } from '../lib/prigode';
 import type { KartaOpis } from '../lib/teme';
 
 type Teme = Record<string, { karta: KartaOpis; najvise: number; naziv: string }>;
@@ -15,6 +16,7 @@ const brojac = document.getElementById('brojac')!;
 const greska = document.getElementById('greska')!;
 const stanje = document.getElementById('stanje')!;
 const gumb = document.getElementById('spremi') as HTMLButtonElement;
+const sporedni = document.querySelector<HTMLButtonElement>('.u-sporedni');
 const pregledCestitka = document.getElementById('pregled-cestitka') as HTMLImageElement;
 const pregledFoto = document.getElementById('pregled-foto') as HTMLImageElement;
 
@@ -114,13 +116,13 @@ async function nacrtajPregled() {
   const p: Podaci = {
     tema: t,
     karta: teme[t].karta,
-    naslov: polje('naslov').value || 'Sretan Božić',
+    naslov: polje('naslov').value || prigodaTeme(t).naslovi[0],
     poruka: porukaPolje.value || 'Ovdje će stajati vaša poruka.',
     od: polje('od').value,
     slika: fotoUrl,
   };
   try {
-    const [c, f] = await Promise.all([nacrtaj(p), fotoUrl ? nacrtajFotografiju({ ...p, natpis: natpisFotografije() }) : null]);
+    const [c, f] = await Promise.all([nacrtaj(p), fotoUrl ? nacrtajFotografiju({ ...p, natpis: natpisFotografije(p.tema) }) : null]);
     if (broj !== crtanje) return; // u međuvremenu je stigla novija izmjena
     pregledCestitka.src = c.toDataURL('image/jpeg', 0.85);
     pregledFoto.hidden = !f;
@@ -190,8 +192,17 @@ async function cekajTurnstile(): Promise<void> {
   stanje.textContent = novaFoto ? 'Spremam čestitku i fotografiju…' : 'Spremam…';
 }
 
+// Odabir ponude mijenja iznos na gumbu.
+document.querySelectorAll<HTMLInputElement>('input[name="ponuda"]').forEach((r) =>
+  r.addEventListener('change', () => {
+    if (r.checked) gumb.textContent = `Nastavi na plaćanje · ${r.dataset.cijena}`;
+  }),
+);
+
 forma.addEventListener('submit', async (e) => {
   e.preventDefault();
+  // Glavni gumb vodi na plaćanje, sporedni na pregled u kuverti.
+  const cilj = ((e as SubmitEvent).submitter as HTMLElement | null)?.dataset.cilj ?? gumb.dataset.cilj ?? 'pregled';
   pokaziGresku(null);
   if (!porukaPolje.value.trim()) {
     pokaziGresku('Napišite poruku.');
@@ -205,6 +216,7 @@ forma.addEventListener('submit', async (e) => {
   }
   zaustavi();
   gumb.disabled = true;
+  sporedni?.toggleAttribute('disabled', true);
   stanje.textContent = novaFoto ? 'Spremam čestitku i fotografiju…' : 'Spremam…';
   try {
     await cekajTurnstile();
@@ -228,13 +240,17 @@ forma.addEventListener('submit', async (e) => {
       pokaziGresku(o.upozorenje);
       stanje.textContent = 'Tekst je spremljen.';
       gumb.disabled = false;
+      sporedni?.toggleAttribute('disabled', false);
       return;
     }
-    location.href = `/napravi/pregled/${o.id}`;
+    const ponuda = document.querySelector<HTMLInputElement>('input[name="ponuda"]:checked')?.value;
+    location.href =
+      cilj === 'placanje' ? `/napravi/placanje/${o.id}${ponuda ? `?ponuda=${encodeURIComponent(ponuda)}` : ''}` : `/napravi/pregled/${o.id}`;
   } catch (err) {
     pokaziGresku(err instanceof Error ? err.message : 'Čestitka se nije spremila.');
     stanje.textContent = '';
     gumb.disabled = false;
+    sporedni?.toggleAttribute('disabled', false);
   }
 });
 

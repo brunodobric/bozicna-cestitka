@@ -10,7 +10,11 @@
 //                          da nitko ne dobije čestitku testnom karticom.
 import { env } from "cloudflare:workers";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
-import { ponudaZaKomada, type Ponuda } from "./cijena";
+import { nazivStavke, ponudaZaKomada, type Ponuda } from "./cijena";
+import { BOZIC, adresaZaPrigodu, prigoda as nadjiPrigodu, type Prigoda } from "./prigode";
+
+// Prigoda čestitke ide u metapodatke sesije (stranica plaćanja), da stavka, račun i mail imaju pravi naziv i adresu.
+const prigodaIzMeta = (m: Record<string, string> | null | undefined): Prigoda => nadjiPrigodu(m?.prigoda) ?? BOZIC;
 import { posaljiMailKupcu } from "./mail";
 import { izdajRacun, stornirajRacun } from "./fiskalizacija";
 import { javiKupnjuMeti } from "./metaKonverzije";
@@ -76,7 +80,7 @@ function osnovaSesije(
   b.set("line_items[0][quantity]", "1");
   b.set("line_items[0][price_data][currency]", "eur");
   b.set("line_items[0][price_data][unit_amount]", String(p.centi));
-  b.set("line_items[0][price_data][product_data][name]", p.naziv);
+  b.set("line_items[0][price_data][product_data][name]", nazivStavke(p, prigodaIzMeta(meta)));
   b.set(
     "line_items[0][price_data][product_data][description]",
     p.komada > 1
@@ -182,7 +186,7 @@ async function fiskaliziraj(s: Session): Promise<"izdan" | "preskoceno" | "odbij
     sessionId: s.id,
     iznosCenti: s.amount_total ?? 0,
     testna: s.livemode === false,
-    opis: p?.naziv ?? "Božićna čestitka u kuverti",
+    opis: p ? nazivStavke(p, prigodaIzMeta(s.metadata)) : "Božićna čestitka u kuverti",
     email: s.customer_details?.email ?? "",
     ime: s.customer_details?.name ?? "",
   });
@@ -200,7 +204,8 @@ async function nakonUplate(supabase: SupabaseClient, s: Session, origin: string,
     console.error("fiskalizacija (povratak)", e);
     return;
   }
-  await posaljiMailKupcu(supabase, s.id, origin, racun === "izdan");
+  // Linkovi u mailu vode na adresu prigode (Nova godina na cestitke.kuverta.hr i kad webhook stigne na božićnu adresu).
+  await posaljiMailKupcu(supabase, s.id, adresaZaPrigodu(origin, prigodaIzMeta(s.metadata)), racun === "izdan");
   // Kupnja Meti sa servera samo iz webhooka (povratak bi je poslao drugi put; Meta bi je ionako spojila po event_id).
   if (izWebhooka) await javiKupnjuMeti(s, origin);
 }

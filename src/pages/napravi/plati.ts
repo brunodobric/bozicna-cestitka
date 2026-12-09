@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { otvoriNaplatu, placanjeDostupno } from '../../lib/placanje';
 import { ponuda as nadiPonudu } from '../../lib/cijena';
+import { prigodaTeme } from '../../lib/prigode';
 import { metaPodaciZaSesiju } from '../../lib/metaKonverzije';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -16,7 +17,7 @@ export const POST: APIRoute = async ({ request, locals, url, redirect }) => {
   const pregled = `/napravi/pregled/${id}`;
 
   // RLS: vidi se samo vlastita čestitka.
-  const { data: c } = await supabase.from('cestitke').select('id, placeno, poruka').eq('id', id).maybeSingle();
+  const { data: c } = await supabase.from('cestitke').select('id, placeno, poruka, tema').eq('id', id).maybeSingle();
   if (!c) return redirect(`/napravi?id=${id}`, 303);
   if (c.placeno) return redirect(`/napravi/gotovo/${id}`, 303);
   if (!c.poruka?.trim()) return redirect(pregled, 303);
@@ -32,7 +33,7 @@ export const POST: APIRoute = async ({ request, locals, url, redirect }) => {
   // Bez izričitog pristanka na isporuku odmah (kvačica o odustanku) ne otvaramo naplatu.
   if (f.get('odricanje') !== 'da') return redirect(`/napravi/placanje/${id}?ponuda=${p.key}&odricanje=nedostaje`, 303);
   try {
-    return redirect(await otvoriNaplatu(user, id, p, url.origin, metaPodaciZaSesiju(request)), 303);
+    return redirect(await otvoriNaplatu(user, id, p, url.origin, { ...metaPodaciZaSesiju(request), prigoda: prigodaTeme(c.tema).key }), 303);
   } catch (e) {
     console.error('placanje', e);
     return redirect(`${pregled}?placanje=greska`, 303);
