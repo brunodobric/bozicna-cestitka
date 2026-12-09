@@ -12,6 +12,7 @@ export type PrigodaKey = 'bozic' | 'nova-godina';
 export type Prigoda = {
   key: PrigodaKey;
   naziv: string; // "Nova godina"
+  ponuda: string; // naslov odjeljka s dizajnima: "Novogodišnje čestitke"
   cestitka: string; // "Novogodišnja čestitka" (naslov proizvoda, stavka u Stripeu)
   mnozina: string; // "novogodišnjih" (paket od 5 novogodišnjih čestitki)
   stigla: string; // naslov stranice primatelja
@@ -27,6 +28,7 @@ export const PRIGODE: Prigoda[] = [
   {
     key: 'nova-godina',
     naziv: 'Nova godina',
+    ponuda: 'Novogodišnje čestitke',
     cestitka: 'Novogodišnja čestitka',
     mnozina: 'novogodišnjih',
     stigla: 'Stigla vam je novogodišnja čestitka',
@@ -41,6 +43,7 @@ export const PRIGODE: Prigoda[] = [
   {
     key: 'bozic',
     naziv: 'Božić',
+    ponuda: 'Božićne čestitke',
     cestitka: 'Božićna čestitka',
     mnozina: 'božićnih',
     stigla: 'Stigla vam je božićna čestitka',

@@ -8,6 +8,11 @@ import Base from '../layouts/Base.astro';
 import NocnaScena from '../components/NocnaScena.astro';
 import Snijeg from '../components/Snijeg.astro';
 import { TEME } from '../lib/teme';
+import { BOZIC, jePlatforma } from '../lib/prigode';
+
+// Na cestitke.kuverta.hr je početna platforme sa svim prigodama (pages/izlog.astro); ovdje ostaje božićna noć.
+if (jePlatforma(Astro.url)) return Astro.rewrite('/izlog');
+const bozicne = TEME.filter((t) => (BOZIC.teme as string[]).includes(t.key));
 import { SITE_DESCRIPTION, SITE_NAME } from '../lib/seo';
 import { CIJENA_JEDNE, CIJENA_KRATKO } from '../lib/cijena';
 
@@ -108,7 +113,7 @@ const zvijezde = Array.from({ length: 46 }, () => ({
       <p class="n-kuverte__uvod">Svaka dolazi u svojoj kuverti. Dodirnite čestitku i otvorite primjer.</p>
       <div class="n-teme">
         {
-          TEME.map((t) => (
+          bozicne.map((t) => (
             <a class="n-tema" href={`/primjer/${t.key}`}>
               <img src={`/primjeri/${t.key}.jpg`} alt={`Primjer čestitke: ${t.naziv}`} width="540" height="675" loading="lazy" decoding="async" />
               <span class="n-tema__tekst">
