@@ -7,7 +7,7 @@
 import { env } from "cloudflare:workers";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { tajnaPlacanja } from "./placanje";
-import { SITE_NAME } from "./seo";
+import { imeZaAdresu } from "./seo";
 import { pdfRacuna } from "./fiskalizacija";
 
 const read = (name: string) => {
@@ -81,7 +81,7 @@ export function sadrzajMaila(p: Podaci, origin: string, sRacunom = false) {
     "",
     kraj,
     "",
-    `${SITE_NAME}, ${domena}`,
+    `${imeZaAdresu(origin)}, ${domena}`,
   ].join("\n");
 
   const odlomak = (t: string, extra = "") =>
@@ -116,7 +116,7 @@ ${crta}
 ${sitno(odustanak)}
 ${sitno(kraj)}
 </td></tr>
-<tr><td align="center" style="padding:18px 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:${BOJA.svijetlo}">${esc(SITE_NAME)} &middot; <a href="${origin}" style="color:${BOJA.svijetlo}">${esc(domena)}</a></td></tr>
+<tr><td align="center" style="padding:18px 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:${BOJA.svijetlo}">${esc(imeZaAdresu(origin))} &middot; <a href="${origin}" style="color:${BOJA.svijetlo}">${esc(domena)}</a></td></tr>
 </table>
 </td></tr></table>
 </body></html>`;
@@ -159,7 +159,7 @@ export async function posaljiMailKupcu(
       method: "POST",
       headers: { authorization: `Bearer ${kljuc}`, "content-type": "application/json" },
       body: JSON.stringify({
-        from: read("MAIL_OD") || `${SITE_NAME} <cestitka@kuverta.hr>`,
+        from: read("MAIL_OD") || `${imeZaAdresu(origin)} <cestitka@kuverta.hr>`,
         to: [p.email],
         subject: m.subject,
         text: m.text,

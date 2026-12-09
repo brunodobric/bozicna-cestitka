@@ -557,3 +557,25 @@
 .pl-odricanje a {
   color: inherit;
 }
+
+/* Odabir prigode (platforma na cestitke.kuverta.hr) */
+.u-prigode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+.u-prigoda {
+  padding: 7px 16px;
+  border: 1px solid var(--p-border);
+  border-radius: 999px;
+  font-size: 0.92rem;
+  color: inherit;
+  text-decoration: none;
+}
+.u-prigoda.is-odabrana {
+  background: var(--p-primary);
+  border-color: var(--p-primary);
+  color: #fff;
+  font-weight: 600;
+}

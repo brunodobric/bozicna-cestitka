@@ -9,7 +9,8 @@ import Turnstile from '../../components/Turnstile.astro';
 import ThemeFonts from '../../components/ThemeFonts.astro';
 import { TEME, tema as temaInfo } from '../../lib/teme';
 import { MELODIJE, datotekaMelodije } from '../../lib/melodije';
-import { NAJVISE, NASLOVI, PRAZNO, type Unos } from '../../lib/uredivac';
+import { NAJVISE, prazno, type Unos } from '../../lib/uredivac';
+import { PRIGODE, BOZIC, jePlatforma, prigoda as nadjiPrigodu, prigodaTeme } from '../../lib/prigode';
 import { javniUrlSlike } from '../../lib/cestitka';
 import type { FontFamily } from '../../lib/fontovi';
 import { CIJENA_JEDNE, CIJENA_KRATKO } from '../../lib/cijena';
@@ -20,7 +21,13 @@ const trazeniId = Astro.url.searchParams.get('id') ?? '';
 // Otkud je kupac došao (lib/izvor.ts): s naslovnice u poveznici (?od=), ili ulazak ravno na ovu stranicu.
 const odIzvor = izvorIzOznake(Astro.url.searchParams.get(PARAM_IZVOR)) ?? Astro.locals.izvor;
 let id = '';
-let unos: Unos = { ...PRAZNO };
+// Prigoda: iz spremljene čestitke, iz ?tema= ili ?prigoda=, inače prva sezonska na platformi i Božić na božićnoj stranici.
+const trazenaTema = Astro.url.searchParams.get('tema');
+let prigoda =
+  (TEME.some((x) => x.key === trazenaTema) ? prigodaTeme(trazenaTema) : null) ??
+  nadjiPrigodu(Astro.url.searchParams.get('prigoda')) ??
+  (jePlatforma(Astro.url) ? PRIGODE[0] : BOZIC);
+let unos: Unos = prazno(prigoda);
 let slikaUrl: string | null = null;
 let izgubljena = false;
 let placeno = false;
@@ -35,7 +42,7 @@ if (UUID.test(trazeniId)) {
     unos = {
       tema: temaInfo(data.tema).key,
       za: data.za ?? '',
-      naslov: data.naslov ?? PRAZNO.naslov,
+      naslov: data.naslov ?? prigodaTeme(data.tema).naslovi[0],
       poruka: data.poruka ?? '',
       od: data.od ?? '',
       melodija: data.melodija ?? null,
@@ -43,12 +50,12 @@ if (UUID.test(trazeniId)) {
     slikaUrl = javniUrlSlike(Astro.locals.supabaseUrl, data.slika);
     placeno = !!data.placeno;
     otvorena = !!data.prvo_otvaranje;
+    prigoda = prigodaTeme(data.tema);
   } else {
     izgubljena = true;
   }
-} else {
-  const t = Astro.url.searchParams.get('tema');
-  if (TEME.some((x) => x.key === t)) unos.tema = temaInfo(t).key;
+} else if (TEME.some((x) => x.key === trazenaTema)) {
+  unos.tema = temaInfo(trazenaTema).key;
 }
 // Ostatak paketa: tko ga ima, ne treba vidjeti cijenu nego koliko mu je čestitki ostalo.
 const { data: paket } = Astro.locals.user ? await Astro.locals.supabase.from('paketi').select('preostalo').maybeSingle() : { data: null };
@@ -58,9 +65,14 @@ const tekstCijene =
     ? `Iz paketa vam je ostalo još ${izPaketa}, pa ova čestitka ne košta ništa dodatno.`
     : `${CIJENA_KRATKO} Plaćate tek kad čestitku pogledate u kuverti.`;
 const info = temaInfo(unos.tema);
-const fontovi = [...new Set(TEME.flatMap((t) => t.fonts))] as FontFamily[];
+// Dizajni i melodije odabrane prigode; melodija spremljene čestitke ostaje na popisu i kad nije s popisa prigode.
+const temePrigode = TEME.filter((t) => (prigoda.teme as string[]).includes(t.key));
+const melodije = MELODIJE.filter((m) => prigoda.melodije.includes(m.key) || m.key === unos.melodija).sort(
+  (a, b) => prigoda.melodije.indexOf(a.key) - prigoda.melodije.indexOf(b.key),
+);
+const fontovi = [...new Set(temePrigode.flatMap((t) => t.fonts))] as FontFamily[];
 // Podaci za skriptu: opis svake čestitke (okvir, fontovi, boje) i granica duljine poruke.
-const teme = Object.fromEntries(TEME.map((t) => [t.key, { karta: t.karta, najvise: t.najvisePoruka, naziv: t.naziv }]));
+const teme = Object.fromEntries(temePrigode.map((t) => [t.key, { karta: t.karta, najvise: t.najvisePoruka, naziv: t.naziv }]));
 const pocetak = { id, unos, slikaUrl };
 ---
 
@@ -70,6 +82,19 @@ const pocetak = { id, unos, slikaUrl };
     <header class="u-uvod">
       <h1>Napravi čestitku</h1>
       <p class="p-muted">Odaberite dizajn, napišite poruku i odaberite glazbu. Pregled čestitke se mijenja dok pišete.</p>
+      {
+        !id && (jePlatforma(Astro.url) || prigoda.key !== 'bozic') && (
+          <nav class="u-prigode" aria-label="Prigoda">
+            {PRIGODE.map((p) =>
+              p.key === prigoda.key ? (
+                <span class="u-prigoda is-odabrana" aria-current="true">{p.naziv}</span>
+              ) : (
+                <a class="u-prigoda" href={`/napravi?prigoda=${p.key}`}>{p.naziv}</a>
+              ),
+            )}
+          </nav>
+        )
+      }
       {!placeno && <p class="u-cijena">{tekstCijene}</p>}
       {izgubljena && <p class="u-obavijest">Ta čestitka nije spremljena na ovom uređaju. Možete napraviti novu.</p>}
       {
@@ -95,7 +120,7 @@ const pocetak = { id, unos, slikaUrl };
         <legend><span>1</span> Dizajn</legend>
         <div class="u-dizajni">
           {
-            TEME.map((t) => (
+            temePrigode.map((t) => (
               <label class="u-dizajn">
                 <input type="radio" name="tema" value={t.key} checked={t.key === unos.tema} />
                 <img src={`/primjeri/${t.key}.jpg`} alt="" width="216" height="270" loading="lazy" />
@@ -115,7 +140,7 @@ const pocetak = { id, unos, slikaUrl };
         <label class="u-polje">
           <span>Naslov</span>
           <input name="naslov" value={unos.naslov} maxlength={NAJVISE.naslov} list="naslovi" autocomplete="off" />
-          <datalist id="naslovi">{NASLOVI.map((n) => <option value={n} />)}</datalist>
+          <datalist id="naslovi">{prigoda.naslovi.map((n) => <option value={n} />)}</datalist>
         </label>
         <label class="u-polje">
           <span>Poruka</span>
@@ -137,7 +162,7 @@ const pocetak = { id, unos, slikaUrl };
             <span class="u-melodija__tekst"><strong>Bez glazbe</strong></span>
           </label>
           {
-            MELODIJE.map((m) => (
+            melodije.map((m) => (
               <label class="u-melodija">
                 <input type="radio" name="melodija" value={m.key} checked={unos.melodija === m.key} />
                 <span class="u-melodija__tekst">

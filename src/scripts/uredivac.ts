@@ -1,6 +1,7 @@
 // Uređivač čestitke (/napravi): pregled uživo, brojač znakova prema dizajnu, poslušaj melodiju,
 // smanjivanje fotografije u pregledniku i spremanje (napravi/spremi.ts).
 import { nacrtaj, nacrtajFotografiju, natpisFotografije, type Podaci } from './cestitka';
+import { prigodaTeme } from '../lib/prigode';
 import type { KartaOpis } from '../lib/teme';
 
 type Teme = Record<string, { karta: KartaOpis; najvise: number; naziv: string }>;
@@ -114,13 +115,13 @@ async function nacrtajPregled() {
   const p: Podaci = {
     tema: t,
     karta: teme[t].karta,
-    naslov: polje('naslov').value || 'Sretan Božić',
+    naslov: polje('naslov').value || prigodaTeme(t).naslovi[0],
     poruka: porukaPolje.value || 'Ovdje će stajati vaša poruka.',
     od: polje('od').value,
     slika: fotoUrl,
   };
   try {
-    const [c, f] = await Promise.all([nacrtaj(p), fotoUrl ? nacrtajFotografiju({ ...p, natpis: natpisFotografije() }) : null]);
+    const [c, f] = await Promise.all([nacrtaj(p), fotoUrl ? nacrtajFotografiju({ ...p, natpis: natpisFotografije(p.tema) }) : null]);
     if (broj !== crtanje) return; // u međuvremenu je stigla novija izmjena
     pregledCestitka.src = c.toDataURL('image/jpeg', 0.85);
     pregledFoto.hidden = !f;

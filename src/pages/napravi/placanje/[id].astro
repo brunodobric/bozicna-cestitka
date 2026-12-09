@@ -5,6 +5,7 @@
 // Bez STRIPE_PUBLISHABLE_KEY ili kad se polja ne učitaju, plaća se na Stripeovoj stranici (POST /napravi/plati).
 import Base from '../../../layouts/Base.astro';
 import { otvoriUgradenuNaplatu, placanjeDostupno, stripeJavniKljuc, testnoPlacanje } from '../../../lib/placanje';
+import { prigodaTeme } from '../../../lib/prigode';
 import { metaPodaciZaSesiju } from '../../../lib/metaKonverzije';
 import { PONUDE, iznos, nazivPonude, ponuda as nadiPonudu } from '../../../lib/cijena';
 import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
@@ -16,7 +17,7 @@ const id = Astro.params.id ?? '';
 const { supabase, user } = Astro.locals;
 if (!UUID.test(id) || !user) return Astro.redirect(`/napravi?id=${encodeURIComponent(id)}`);
 
-const { data: c } = await supabase.from('cestitke').select('id, placeno, poruka').eq('id', id).maybeSingle();
+const { data: c } = await supabase.from('cestitke').select('id, placeno, poruka, tema').eq('id', id).maybeSingle();
 if (!c) return Astro.redirect(`/napravi?id=${encodeURIComponent(id)}`);
 if (c.placeno) return Astro.redirect(`/napravi/gotovo/${id}`);
 if (!c.poruka?.trim()) return Astro.redirect(`/napravi?id=${id}`);
@@ -37,7 +38,7 @@ const bezOdricanja = Astro.url.searchParams.get('odricanje') === 'nedostaje';
 let clientSecret = '';
 if (odabrana) {
   try {
-    clientSecret = await otvoriUgradenuNaplatu(user, id, odabrana, Astro.url.origin, metaPodaciZaSesiju(Astro.request));
+    clientSecret = await otvoriUgradenuNaplatu(user, id, odabrana, Astro.url.origin, { ...metaPodaciZaSesiju(Astro.request), prigoda: prigodaTeme(c.tema).key });
   } catch (e) {
     console.error('placanje stranica', e);
     return Astro.redirect(`/napravi/pregled/${id}?placanje=greska`);

@@ -56,4 +56,7 @@ export const PRIMJERI: Record<TemaKey, JavnaCestitka> = {
   sob: primjer('sob', 'Za Petru', 'Tvoja ekipa', 'Sretan Božić', 'Draga Petra,\nželimo ti puno smijeha i kolača.\nVidimo se na dočeku.', 'we-wish'),
   drvce: primjer('drvce', 'Za mamu i tatu', 'Vaša Ivana', 'Sretan Božić', 'Dragi mama i tata,\nhvala vam na svakom Božiću kod kuće.\nDolazim na Badnjak.', 'o-tannenbaum'),
   vijenac: primjer('vijenac', 'Za susjede', 'Kovačevi', 'Sretan Božić', 'Dragi susjedi,\nželimo vam miran Božić i sretnu novu godinu.\nSvratite na kolače.', 'orasar'),
+  vatromet: primjer('vatromet', 'Za Ivu i Marka', 'Ana', 'Sretna nova godina', 'Dragi moji,\nhvala vam na svakom druženju ove godine.\nNeka sljedeća bude još bolja. Vidimo se na dočeku.', 'we-wish'),
+  sampanjac: primjer('sampanjac', 'Za cijeli tim', 'Petra', 'Živjeli', 'Hvala vam na ovoj godini, na strpljenju i na dobrom društvu.\nOdmorite se, a u siječnju krećemo ispočetka.', 'joy-jazz'),
+  ponoc: primjer('ponoc', 'Za mamu i tatu', 'Vaš Luka', 'Sretna nova godina', 'Dragi mama i tata,\nželim vam zdravlja i puno mirnih dana u novoj godini.\nDolazim na ručak prvog siječnja.', 'jingle-bells'),
 };

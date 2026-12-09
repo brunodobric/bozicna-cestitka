@@ -1,11 +1,24 @@
-// Devet dizajna čestitke. Ključ stoji u bazi (check u migracijama 001 i 002) i ne smije se mijenjati;
+// Dizajni čestitki: devet božićnih i tri novogodišnja (prigoda dizajna je u lib/prigode.ts). Ključ stoji u bazi (check u migracijama 001 i 002) i ne smije se mijenjati;
 // naziv i opis su samo za prikaz.
 // Svaki dizajn ima: boje stranice i kuverte (CSS varijable), ukras ispod pečata i opis čestitke
 // (ilustracija je u lib/ilustracije.ts, a ovdje su fontovi, boje i okvir u koji se slaže tekst).
 // Čestitka se crta na canvas 1080 × 1350 (scripts/cestitka.ts): ista slika je u kuverti, na ekranu i u galeriji.
 import type { FontFamily } from './fontovi';
 
-export type TemaKey = 'klasicna' | 'zimska' | 'moderna' | 'imela' | 'andeo' | 'djed' | 'sob' | 'drvce' | 'vijenac';
+export type TemaKey =
+  | 'klasicna'
+  | 'zimska'
+  | 'moderna'
+  | 'imela'
+  | 'andeo'
+  | 'djed'
+  | 'sob'
+  | 'drvce'
+  | 'vijenac'
+  // Nova godina (lib/prigode.ts, migracija 012)
+  | 'vatromet'
+  | 'sampanjac'
+  | 'ponoc';
 
 export type Okvir = { x: number; y: number; w: number; h: number };
 
@@ -31,7 +44,7 @@ export type Tema = {
   preload: FontFamily;
   pecat: string; // znak na voštanom pečatu
   bg: string; // boja pozadine (theme-color, prvo iscrtavanje)
-  deco: 'bozikovina' | 'imela' | 'bor'; // grančica ispod pečata
+  deco: 'bozikovina' | 'imela' | 'bor' | 'iskre'; // ukras ispod pečata (iskre za Novu godinu)
   najvisePoruka: number; // najviše znakova poruke da slova ostanu čitljiva na mobitelu (uređivač mora poštovati)
   vars: Record<string, string>;
   karta: KartaOpis;
@@ -288,6 +301,70 @@ export const TEME: Tema[] = [
       naslovBoja: '#8b0000', tekstBoja: '#2a211c', potpisBoja: '#1f5a3f',
       naslovOkvir: { x: 400, y: 280, w: 280, h: 200 },
       okvir: { x: 150, y: 910, w: 780, h: 350 },
+    },
+  },
+  // ---------- Nova godina ----------
+  {
+    key: 'vatromet',
+    naziv: 'Vatromet',
+    opis: 'Vatromet nad krovovima grada u ponoć, poruka u sredini neba. Tamnoplava kuverta sa zlatnim pečatom.',
+    fonts: ['great-vibes', 'garamond', 'jakarta'],
+    preload: 'great-vibes',
+    pecat: '✦',
+    bg: '#0b1530',
+    najvisePoruka: 260,
+    deco: 'iskre',
+    vars: varijable({
+      bg: '#0b1530', glow: '#1a2b5c', gumb: '#d4af37', gumbTekst: '#0b1530',
+      back: '#0f1d40', front: '#18295a', flap: '#1d3168', line: ZLATO, liner: '#0b1530', stripe: '#d4af37', seal: '#d4af37',
+      list: '#d4af37', list2: '#f3d77a', bobica: '#f3d77a', papir: '#13224a',
+    }),
+    karta: {
+      papir: '#13224a', naslovFont: PISMA['great-vibes'], naslovPx: 140, tekstFont: GARAMOND, potpisFont: PISMA['great-vibes'],
+      naslovBoja: '#f3d77a', tekstBoja: '#f4f1e8', potpisBoja: '#f3d77a', sjena: 'rgba(3, 8, 24, 0.7)',
+      okvir: { x: 130, y: 560, w: 820, h: 470 },
+    },
+  },
+  {
+    key: 'sampanjac',
+    naziv: 'Šampanjac',
+    opis: 'Dvije čaše šampanjca koje se kucaju, zlatni konfeti i serpentine na krem papiru. Crna kuverta sa zlatnim pečatom.',
+    fonts: ['playfair-italic', 'great-vibes', 'garamond', 'jakarta'],
+    preload: 'playfair-italic',
+    pecat: '★',
+    bg: '#161412',
+    najvisePoruka: 280,
+    deco: 'iskre',
+    vars: varijable({
+      bg: '#161412', glow: '#2b2620', gumb: '#d4af37', gumbTekst: '#161412',
+      back: '#0e0e0e', front: '#1c1c1c', flap: '#252525', line: ZLATO, liner: '#d4af37', stripe: '#161412', seal: '#d4af37',
+      list: '#d4af37', list2: '#f3d77a', bobica: '#f3d77a', papir: '#fbf6ea',
+    }),
+    karta: {
+      papir: '#fbf6ea', naslovFont: PISMA['playfair-italic'], naslovPx: 104, tekstFont: GARAMOND, potpisFont: PISMA['great-vibes'],
+      naslovBoja: '#8a6420', tekstBoja: '#2a2620', potpisBoja: '#8a6420',
+      okvir: { x: 160, y: 180, w: 760, h: 600 },
+    },
+  },
+  {
+    key: 'ponoc',
+    naziv: 'Ponoć',
+    opis: 'Zlatni sat koji pokazuje ponoć, serpentine i zvjezdice na tamnoljubičastoj čestitki. Ljubičasta kuverta sa zlatnim pečatom.',
+    fonts: ['parisienne', 'garamond', 'jakarta'],
+    preload: 'parisienne',
+    pecat: '✦',
+    bg: '#15121f',
+    najvisePoruka: 260,
+    deco: 'iskre',
+    vars: varijable({
+      bg: '#15121f', glow: '#2a2140', gumb: '#d4af37', gumbTekst: '#15121f',
+      back: '#2a1f3d', front: '#3a2b55', flap: '#433262', line: ZLATO, liner: '#15121f', stripe: '#d4af37', seal: '#d4af37',
+      list: '#d4af37', list2: '#f3d77a', bobica: '#f3d77a', papir: '#1b1628',
+    }),
+    karta: {
+      papir: '#1b1628', naslovFont: PISMA.parisienne, naslovPx: 124, tekstFont: GARAMOND, potpisFont: PISMA.parisienne,
+      naslovBoja: '#f3d77a', tekstBoja: '#f4efe6', potpisBoja: '#f3d77a', sjena: 'rgba(5, 3, 12, 0.6)',
+      okvir: { x: 150, y: 630, w: 780, h: 580 },
     },
   },
 ];

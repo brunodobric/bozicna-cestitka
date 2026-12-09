@@ -9,28 +9,31 @@ import Karta from '../../components/Karta.astro';
 import Glazba from '../../components/Glazba.astro';
 import { dohvatiJavnu, ispravanToken, javniUrlSlike } from '../../lib/cestitka';
 import { tema as temaInfo } from '../../lib/teme';
-import { ROBOT, SITE_NAME } from '../../lib/seo';
+import { ROBOT, imeZaAdresu, siteOrigin } from '../../lib/seo';
+import { jePlatforma, prigodaTeme } from '../../lib/prigode';
 
 const { token } = Astro.params;
 const robot = ROBOT.test(Astro.request.headers.get('User-Agent') ?? '');
 const c = !robot && ispravanToken(token) ? await dohvatiJavnu(Astro.locals.supabase, token) : null;
 if (!c && !robot) Astro.response.status = 404;
 const info = temaInfo(c?.tema);
+// Robot za pregled poveznice ne otvara čestitku, pa ne zna prigodu: na platformi piše općenito.
+const naslov = c ? prigodaTeme(c.tema).stigla : jePlatforma(Astro.url) ? 'Stigla vam je čestitka u kuverti' : 'Stigla vam je božićna čestitka';
 const slika = c ? javniUrlSlike(Astro.locals.supabaseUrl, c.slika) : null;
 ---
 
 {
   c ? (
-    <CestitkaLayout tema={info.key} envelope={token}>
+    <CestitkaLayout tema={info.key} envelope={token} title={naslov}>
       <Envelope storageKey={token!} za={c.za} pecat={info.pecat} deco={info.deco} />
       <Karta tema={info.key} naslov={c.naslov} poruka={c.poruka} od={c.od} slika={slika} />
       <Glazba melodija={c.melodija ?? null} />
     </CestitkaLayout>
   ) : (
-    <CestitkaLayout tema="klasicna">
+    <CestitkaLayout tema="klasicna" title={naslov}>
       <main class="cest cest--prazno">
         {robot ? (
-          <h1>Stigla vam je božićna čestitka</h1>
+          <h1>{naslov}</h1>
         ) : (
           <>
             <h1>Čestitka nije pronađena</h1>
@@ -38,7 +41,7 @@ const slika = c ? javniUrlSlike(Astro.locals.supabaseUrl, c.slika) : null;
           </>
         )}
         <p class="cest__potpis">
-          <a href="/">{SITE_NAME}</a>
+          <a href="/">{imeZaAdresu(siteOrigin(Astro.url))}</a>
         </p>
       </main>
     </CestitkaLayout>

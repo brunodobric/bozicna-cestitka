@@ -4,6 +4,7 @@
 // Stranica radi samo na uređaju na kojem je čestitka napravljena (RLS: samo vlasnik).
 import Base from '../../../layouts/Base.astro';
 import { potvrdiPovratak } from '../../../lib/placanje';
+import { adresaZaPrigodu, prigodaTeme } from '../../../lib/prigode';
 import { siteOrigin } from '../../../lib/seo';
 import { fiskalizacijaPostavljena } from '../../../lib/fiskalizacija';
 import type { PikselDogadaj } from '../../../lib/piksel';
@@ -25,7 +26,7 @@ if (sessionId) {
   }
 }
 
-const { data: c } = await supabase.from('cestitke').select('id, token, uredi_token, placeno, brisanje_nakon, za').eq('id', id).maybeSingle();
+const { data: c } = await supabase.from('cestitke').select('id, token, uredi_token, placeno, brisanje_nakon, za, tema').eq('id', id).maybeSingle();
 if (!c) return Astro.redirect(`/napravi?id=${encodeURIComponent(id)}`);
 
 const { data: paket } = await supabase.from('paketi').select('preostalo').maybeSingle();
@@ -40,8 +41,10 @@ if (c.placeno && sessionId.startsWith('cs_')) {
   const { data: u } = await supabase.from('uplate').select('iznos_centi, valuta').eq('stripe_session_id', sessionId).maybeSingle();
   if (u) piksel = { ime: 'Purchase' as const, value: u.iznos_centi / 100, currency: (u.valuta || 'eur').toUpperCase(), id: sessionId };
 }
-const link = `${Astro.url.origin}/c/${c.token}`;
-const tajniLink = `${Astro.url.origin}/uredi/${c.uredi_token}`;
+const prigoda = prigodaTeme(c.tema);
+const adresa = adresaZaPrigodu(Astro.url.origin, prigoda);
+const link = `${adresa}/c/${c.token}`;
+const tajniLink = `${adresa}/uredi/${c.uredi_token}`;
 const datum = (d: string | null) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d ?? '');
   return m ? `${Number(m[3])}. ${Number(m[2])}. ${m[1]}.` : '';
@@ -66,7 +69,7 @@ const vrijediDo = datum(c.brisanje_nakon);
             <button type="button" class="p-btn" id="kopiraj">
               Kopiraj link
             </button>
-            <button type="button" class="p-btn p-btn--ghost" id="posalji" hidden>
+            <button type="button" class="p-btn p-btn--ghost" id="posalji" data-naslov={prigoda.cestitka} data-tekst={`${prigoda.stigla.replace('Stigla vam je', 'Stigla ti je')}.`} hidden>
               Pošalji
             </button>
           </div>
@@ -160,7 +163,7 @@ const vrijediDo = datum(c.brisanje_nakon);
   if (posalji && link && typeof navigator.share === 'function') {
     posalji.hidden = false;
     posalji.addEventListener('click', () => {
-      navigator.share({ title: 'Božićna čestitka', text: 'Stigla ti je božićna čestitka.', url: link }).catch(() => {});
+      navigator.share({ title: posalji.dataset.naslov ?? '', text: posalji.dataset.tekst ?? '', url: link }).catch(() => {});
     });
   }
 </script>

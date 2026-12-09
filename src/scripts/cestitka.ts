@@ -6,6 +6,7 @@
 // HTML se ne "fotografira" (html2canvas i slični su nepouzdani na iOS Safariju s fontovima i slikama).
 // Mobitel: Web Share s datotekom (korisnik odabere "Spremi sliku"). Inače: preuzimanje PNG-a.
 import type { KartaOpis, Okvir } from '../lib/teme';
+import { prigodaTeme } from '../lib/prigode';
 
 export type Podaci = {
   tema: string;
@@ -168,9 +169,9 @@ function cover(ctx: CanvasRenderingContext2D, img: HTMLImageElement | HTMLCanvas
   ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
 }
 
-// Natpis na kartici s fotografijom: godina Božića (čestitka otvorena u siječnju još je prošlogodišnja).
-export function natpisFotografije(d = new Date()): string {
-  return `Božić ${d.getMonth() < 6 ? d.getFullYear() - 1 : d.getFullYear()}.`;
+// Natpis na kartici s fotografijom ovisi o prigodi (lib/prigode.ts): "Božić 2026.", "Sretna 2027."...
+export function natpisFotografije(tema: string, d = new Date()): string {
+  return prigodaTeme(tema).natpis(d);
 }
 
 // Druga kartica: ista ilustracija, fotografija u okviru za tekst (kod vijenca okrugla, unutar vijenca).
@@ -259,12 +260,13 @@ export function uBlob(c: HTMLCanvasElement): Promise<Blob | null> {
 // Računalo: slika se odmah preuzima u mapu Preuzimanja, bez izbornika (Bruno, 22. 11. 2026.).
 export const jeMobitel = () => window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
-export async function spremi(blob: Blob, fotografija: Blob | null = null): Promise<void> {
-  const files = [new File([blob], 'bozicna-cestitka.png', { type: 'image/png' })];
-  if (fotografija) files.push(new File([fotografija], 'bozicna-cestitka-fotografija.png', { type: 'image/png' }));
+export async function spremi(blob: Blob, fotografija: Blob | null, tema: string): Promise<void> {
+  const p = prigodaTeme(tema);
+  const files = [new File([blob], `${p.datoteka}.png`, { type: 'image/png' })];
+  if (fotografija) files.push(new File([fotografija], `${p.datoteka}-fotografija.png`, { type: 'image/png' }));
   if (jeMobitel() && navigator.canShare && navigator.canShare({ files })) {
     try {
-      await navigator.share({ files, title: 'Božićna čestitka' });
+      await navigator.share({ files, title: p.cestitka });
       return;
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return;
